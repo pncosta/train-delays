@@ -1,7 +1,11 @@
 // `service_type` is an unvalidated free-text column fed straight from CP's API, not
 // a guaranteed enum — this covers the codes we've observed so far, with a fallback
 // (see serviceName/serviceColor below) for anything new.
+// `/summary` reports the all-services row under this code; the site-wide switch reuses it for "Todos".
+export const ALL_SERVICES = 'TOTAL_SYSTEM'
+
 export const SERVICE_META: Record<string, { name: string; color: string }> = {
+  [ALL_SERVICES]: { name: 'Todos', color: 'var(--svc-all)' },
   AP: { name: 'Alfa Pendular', color: 'var(--svc-ap)' },
   E: { name: 'Especial', color: 'var(--svc-e)' },
   IC: { name: 'Intercidades', color: 'var(--svc-ic)' },
@@ -15,11 +19,15 @@ export function serviceName(code: string): string {
   return SERVICE_META[code]?.name ?? code
 }
 
+export function serviceBadgeText(code: string): string {
+  return code === ALL_SERVICES ? 'T' : code
+}
+
 export function serviceColor(code: string): string {
   return SERVICE_META[code]?.color ?? 'var(--ink-faint)'
 }
 
-export function fmtPt(value: number, decimals = 1): string {
+export function fmtPt(value: number, decimals = 0): string {
   return value.toFixed(decimals).replace('.', ',')
 }
 
@@ -27,8 +35,10 @@ export function fmtPtInt(value: number): string {
   return value.toLocaleString('pt-PT')
 }
 
-export function onTimePercent(onTimeCount: number, totalTrips: number): number {
-  return totalTrips > 0 ? (onTimeCount / totalTrips) * 100 : 0
+// Trips without a scheduled arrival and cancelled ones are left out.
+export function punctualityPercent(onTime: number, delayed: number): number {
+  const measured = onTime + delayed
+  return measured > 0 ? (onTime / measured) * 100 : 0
 }
 
 const MISSING_STATION_NAME = '<em falta>'
@@ -37,14 +47,13 @@ export function stationName(name: string): string {
   return name || MISSING_STATION_NAME
 }
 
-export type Severity = { color: string; background: string; label: string }
-
-export function delaySeverity(avgDelay: number): Severity {
-  if (avgDelay >= 15) {
-    return { color: 'var(--status-bad)', background: 'rgba(255,71,87,0.15)', label: 'crítico' }
+// Same bands and colors as the "Por gravidade" chart.
+export function lateBandColor(delayMinutes: number): string {
+  if (delayMinutes > 30) {
+    return 'var(--status-bad)'
   }
-  if (avgDelay >= 8) {
-    return { color: 'var(--status-warn)', background: 'rgba(255,197,61,0.15)', label: 'atenção' }
+  if (delayMinutes > 10) {
+    return 'var(--status-late)'
   }
-  return { color: 'var(--status-good)', background: 'rgba(57,230,122,0.15)', label: 'ok' }
+  return 'var(--status-warn)'
 }

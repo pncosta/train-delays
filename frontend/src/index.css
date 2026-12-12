@@ -19,10 +19,13 @@
   --svc-ir: #4079ff;
   --svc-r: #00a83c;
   --svc-u: #ff3864;
+  --svc-all: #ffffff;
 
   /* status — reserved meaning, distinct from the categorical slots above */
   --status-good: #39e67a;
   --status-warn: #ffc53d;
+  --status-late: #ff8c42;
+  --status-cancelled: #7a1020;
   --status-bad: #ff4757;
 
   --font-display: 'Anton', 'Arial Narrow', sans-serif;
