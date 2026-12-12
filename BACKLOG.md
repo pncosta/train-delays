@@ -13,9 +13,12 @@ Dumping ground for ideas, known bugs, and improvements for pt-train-delays. Not 
 
 ## Ideas / Features (unscoped)
 
-- **[app] Delay time-series chart and worst-10 list on the summary page (PR 3 of 3, depends on the web-server PR).** The summary page (`frontend/src/pages/SummaryPage.tsx`, `frontend/src/api/stats.ts`) only shows the last 7 days, so there is no week-over-week or month-over-month view. Add a time-series chart (`frontend/` React+Vite; the Flutter `app/train_dashboard` is legacy and untouched). Granularity is chosen from the range (up to ~2 months: day; up to ~1 year: week; otherwise month) and the user can override it, capped at ~120 points. The current incomplete bucket is marked "in progress". A metric selector offers avg delay, % delayed and % cancelled, with counts in the tooltip, plus a severity-band stacked view. Service-type toggles and a Total series are included. Below the chart, a "worst 10" list for the selected range; clicking a bucket shows that period's top 10 instead. The app fetches `/api/stats/daily` (one row per day and service type, sums and counts) and does the day/ISO-week/month bucketing, the Total series, avg = delay_sum/delay_count and the percentages itself. The chart fetches once per range change and does not poll.
-  - app: add `getDaily`/`getWorstTrips` to `api/stats.ts`; chart component with range/granularity/metric/service-type controls; worst-10 list wired to range and bucket click.
-  - Acceptance: default view renders without error against DEV data; auto-granularity switches at the thresholds above and the override works; the in-progress bucket is visibly marked; toggling a service type or Total shows or hides its series; clicking a bucket updates the worst-10 list to that period.
+- **[web-server] Remove the unused `/api/stats/worst-average` endpoint.** The frontend replaced the 7-day worst-average leaderboard with the period-aware "Piores viagens" list (`/api/stats/worst-trips`), so `GetWorstAverageDelays` and its handler have no caller.
+  - web-server: delete the route, handler and `GetWorstAverageDelays`.
+- **[app] Worst average delay per train over the selected period.** The old leaderboard ranked trains by average delay, but only over the last 7 days, read from raw `trips`. Doing it for any period needs a per-train daily rollup rather than scanning raw `trips` per request (Turso bills rows read).
+  - rollup: add a per-day, per-train delay sums table.
+  - web-server: `/api/stats/worst-average?from&to&service_type` over that table.
+  - frontend: show it next to "Piores viagens".
 
 ## Decisions
 

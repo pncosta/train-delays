@@ -1,4 +1,4 @@
-import { serviceColor } from '../lib/services'
+import { serviceBadgeText, serviceColor } from '../lib/services'
 
 interface ServiceBadgeProps {
   code: string
@@ -7,7 +7,7 @@ interface ServiceBadgeProps {
 export function ServiceBadge({ code }: ServiceBadgeProps) {
   return (
     <span className="service-badge upper" style={{ background: serviceColor(code) }}>
-      {code}
+      {serviceBadgeText(code)}
     </span>
   )
 }
